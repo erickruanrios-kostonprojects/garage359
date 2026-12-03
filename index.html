@@ -128,7 +128,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <div id="rs" hidden><div class="shb rsb" role="dialog" aria-modal="true" aria-labelledby="rst"><div class="shh"><b id="rst">Seu pedido está pronto</b><button type="button" id="rsc" aria-label="Fechar">×</button></div><p class="rsm" id="rsm"></p><img id="rsi" alt="Imagem do pedido"><button type="button" id="rse"></button><div class="rsr"><button type="button" id="rsd">Baixar imagem</button><button type="button" id="rsy">Copiar imagem</button><a id="rsw" target="_blank" rel="noopener">Abrir conversa</a></div></div></div>
 <div id="sh" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shh"><b id="shn"></b><button type="button" id="shc" aria-label="Fechar">×</button></div><div id="shx"></div><button type="button" id="shadd"></button></div></div>
 <script>
-var ZAP="5511974779252";
+var ZAP="5511974779252"; var ORDER_URL=""; /* cole aqui o link /exec do Apps Script (o mesmo do painel) */
 var GMAPS_KEY=""; /* opcional: chave do Google (Geocoding API) para mais precisão. Vazia = usa o OpenStreetMap, grátis */
 var M=[
 ["Promoção",[["pr","Batata + refri","Porção de batata frita e refrigerante lata",14.99]]],
@@ -273,7 +273,7 @@ function rf(){$("tx").textContent=CALCING?"calculando…":FEE!=null?R(FEE):AREA=
 function outro(){return LOCM?'<a href="#" id="outro">Usar outro endereço</a>':""}
 function fora(){AREA="fora";FEE=null;CALCING=false;
  setGeoH("Esse endereço fica fora da nossa área de entrega (até "+RAIO_KM+" km). "+(LOCM?outro()+" ou ":"Se for engano, ")+"<a href=\"https://wa.me/"+ZAP+"\" target=\"_blank\" rel=\"noopener\">fale com a gente no WhatsApp</a>.","er");rf()}
-function okFee(km,txt){FEE=Math.max(TAXA_MIN,Math.round(km*KM_VALOR*100)/100);AREA="ok";CALCING=false;setGeoH(txt+(LOCM?" · "+outro():""),"ok");rf()}
+function okFee(km,txt){GEO.km=km;FEE=Math.max(TAXA_MIN,Math.round(km*KM_VALOR*100)/100);AREA="ok";CALCING=false;setGeoH(txt+(LOCM?" · "+outro():""),"ok");rf()}
 function calc(){
  if(LOCM)return Promise.resolve();
  var q=$("end").value.trim(),id=++seq;FEE=null;AREA="";GEO={q:q};
@@ -325,7 +325,7 @@ function comanda(d){
    if(logo&&logo.naturalWidth){var lh=122,lw=lh*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,(W-lw)/2,14,lw,lh)}
    g.fillStyle="#dfe6ec";g.fillRect(0,150,W,5)}
   y=155+46;tx("PEDIDO",M,y,"700 34px "+F,"#b3170f");tx("#"+d.cod,W-M,y,"700 34px "+F,"#241513","right");
-  y+=28;tx(d.quando,M,y,"400 17px "+B,"#6e5c57");
+  y+=28;tx(d.quando,M,y,"400 17px "+B,"#6e5c57");if(d.off){y+=24;tx("PEDIDO N\u00c3O CONFIRMADO PELO SISTEMA",M,y,"700 15px "+B,"#b3170f")}
   y+=20;ln(y);y+=8;
   d.itens.forEach(function(it){
    g.font="600 21px "+B;var ls=wrapT(g,it.q+"x "+it.nome,CW-120);
@@ -369,15 +369,29 @@ $("env").onclick=function(){
  if(CALCING){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";return}
  if(!LOCM&&GEO.q!=end){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";calc();return}
  $("err").textContent="";
- var p=pg(),tr=$("troco").value.trim(),o=$("obs").value.trim();
- var d={cod:cod(),quando:new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}),tot:tot,fee:FEE,nome:nome,end:end,pag:p,troco:p=="Dinheiro"?tr:"",obs:o,
-  itens:L.map(function(x){return{q:x.q,nome:N[x.id],ex:exTxt(x.ex),preco:linePrice(x)*x.q}})};
- var url=comanda(d).toDataURL("image/png"),blob=blobDe(url),file=new File([blob],"pedido-garage359-"+d.cod+".png",{type:"image/png"});
- CUR={file:file,blob:blob,url:url,
-  cap:"Pedido Garage 359 #"+d.cod+" – "+nome+(GEO.lat?"\nMapa: https://www.google.com/maps/search/?api=1&query="+GEO.lat+","+GEO.lng:""),
-  wa:"https://wa.me/"+ZAP+"?text="+encodeURIComponent("Olá! Segue meu pedido #"+d.cod+" (imagem do pedido anexada).")};
- var can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
- mostrar(can);if(can)compartilhar();
+ var p=pg(),tr=$("troco").value.trim(),o=$("obs").value.trim(),pagto=p,trc=p=="Dinheiro"?tr:"";
+ function agora(){return new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}
+ function pronto(d){
+  var url=comanda(d).toDataURL("image/png"),blob=blobDe(url),file=new File([blob],"pedido-garage359-"+d.cod+".png",{type:"image/png"});
+  CUR={file:file,blob:blob,url:url,
+   cap:"Pedido Garage 359 #"+d.cod+" – "+nome+(GEO.lat?"\nMapa: https://www.google.com/maps/search/?api=1&query="+GEO.lat+","+GEO.lng:""),
+   wa:"https://wa.me/"+ZAP+"?text="+encodeURIComponent("Olá! Segue meu pedido #"+d.cod+" (imagem do pedido anexada).")};
+  mostrar(!!(navigator.canShare&&navigator.canShare({files:[file]})))}
+ function local(off){
+  pronto({cod:(off?"OFF-":"")+cod(),quando:agora(),tot:tot,fee:FEE,nome:nome,end:end,pag:pagto,troco:trc,obs:o,off:off,
+   itens:L.map(function(x){return{q:x.q,nome:N[x.id],ex:exTxt(x.ex),preco:linePrice(x)*x.q}})})}
+ if(!ORDER_URL){local(false);return}
+ var bt=$("env");bt.disabled=true;bt.textContent="Registrando seu pedido…";
+ function livre(){clearTimeout(tm);bt.disabled=false;bt.textContent="Finalizar pedido"}
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+ fetch(ORDER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctl?ctl.signal:undefined,
+  body:JSON.stringify({acao:"pedido",nome:nome,end:end,pag:pagto,troco:trc,obs:o,lat:GEO.lat===undefined?null:GEO.lat,lng:GEO.lng===undefined?null:GEO.lng,km:FEE!=null&&GEO.km?GEO.km:null,
+   itens:L.map(function(x){return{n:N[x.id],q:x.q,ex:x.ex.map(function(e){return N[e]})}})})})
+ .then(function(r){return r.json()}).then(function(r){
+  livre();
+  if(!r||!r.ok){$("err").textContent=(r&&r.erro)||"Não foi possível registrar o pedido. Tente de novo.";return}
+  pronto({cod:r.cod,quando:r.quando||agora(),tot:r.sub,fee:r.fee,nome:nome,end:end,pag:pagto,troco:trc,obs:o,itens:r.itens})
+ }).catch(function(){livre();local(true)});
 };
 var BANNERS=[]; /* fotos/promoções que ficam trocando no topo. Ex.: ["banners/promo1.jpg","banners/luigi.jpg"] */
 (function(){var t=$("trk"),dt=$("dots"),pausa=0;
