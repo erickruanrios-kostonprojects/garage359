@@ -115,6 +115,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <div class="tot"><span>Total</span><span id="tot">R$ 0,00</span></div>
 <p class="aviso" id="avs">🛵 A taxa de entrega será informada pelo WhatsApp depois que você enviar o pedido.</p>
 <label>Seu nome<input type="text" id="nome" autocomplete="name"></label>
+<label>Seu WhatsApp (com DDD)<input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" maxlength="16"></label>
 <label>Endereço de entrega<input type="text" id="end" autocomplete="street-address" placeholder="Rua, número, bairro e cidade"></label>
 <button type="button" id="loc" class="locb">📍 Usar minha localização</button>
 <p class="geo" id="geo" role="status"></p>
@@ -122,6 +123,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <div class="chips" id="pg"><label><input type="radio" name="pg" value="Pix" checked><span>Pix</span></label><label><input type="radio" name="pg" value="Cartão"><span>Cartão</span></label><label><input type="radio" name="pg" value="Dinheiro"><span>Dinheiro</span></label></div>
 <div id="trc" hidden><label>Troco para quanto?<input type="text" id="troco" inputmode="numeric" placeholder="Ex.: 100"></label></div>
 <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: sem cebola, ponto da carne"></textarea></label>
+<div id="cf"></div>
 <div id="err" role="alert"></div>
 <button id="env" type="button">Finalizar pedido</button>
 <p class="sub">Vamos gerar a imagem do seu pedido para você enviar no WhatsApp do restaurante.</p>
@@ -367,12 +369,22 @@ $("rsy").onclick=function(){try{navigator.clipboard.write([new ClipboardItem({"i
 $("rsc").onclick=function(){$("rs").hidden=true};
 $("rs").onclick=function(e){if(e.target==$("rs"))$("rs").hidden=true};
 document.addEventListener("keydown",function(e){if(e.key=="Escape")$("rs").hidden=true});
+var TS_SITEKEY="",TSW=null; /* chave do SITE do Cloudflare Turnstile (anti-robô). Vazia = desligado */
+function tsReset(){try{if(window.turnstile&&TSW!==null)turnstile.reset(TSW)}catch(x){}}
+if(TS_SITEKEY){window.tsPronto=function(){try{TSW=turnstile.render("#cf",{sitekey:TS_SITEKEY,theme:"dark",language:"pt-br"})}catch(x){}};
+ var tsS=document.createElement("script");tsS.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsPronto";tsS.async=true;tsS.defer=true;document.head.appendChild(tsS)}
+$("tel").addEventListener("input",function(){var d=this.value.replace(/\D/g,"").replace(/^55(?=\d{11,12}$)/,"").slice(0,11),o=d;
+ if(d.length>6)o="("+d.slice(0,2)+") "+d.slice(2,d.length>10?7:6)+"-"+d.slice(d.length>10?7:6);else if(d.length>2)o="("+d.slice(0,2)+") "+d.slice(2);else if(d.length)o="("+d;this.value=o});
 $("env").onclick=function(){
  var tot=0,l="";
  L.forEach(function(x){var p=linePrice(x)*x.q;tot+=p;l+=x.q+"x "+N[x.id]+(x.ex.length?" (+ "+exTxt(x.ex)+")":"")+" – "+R(p)+"\n"});
  var nome=$("nome").value.trim(),end=$("end").value.trim();
  if(!l){$("err").textContent="Adicione pelo menos um item.";return}
  if(!nome||!end){$("err").textContent="Preencha seu nome e o endereço de entrega.";return}
+ var tel=$("tel").value.replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+ if(tel.length<10||tel.length>11){$("err").textContent="Informe seu WhatsApp com DDD (ex.: 11 99999-9999).";$("tel").focus();return}
+ var tsTok="";if(TS_SITEKEY){try{tsTok=window.turnstile&&TSW!==null?turnstile.getResponse(TSW):""}catch(x){}
+  if(!tsTok){$("err").textContent="Confirme que você não é um robô na caixa acima do botão.";return}}
  if(AREA=="fora"&&(LOCM||GEO.q==end)){$("err").textContent="Esse endereço fica fora da nossa área de entrega. Veja a mensagem abaixo do endereço.";return}
  if(CALCING){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";return}
  if(!LOCM&&GEO.q!=end){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";calc();return}
@@ -394,13 +406,13 @@ $("env").onclick=function(){
  function livre(){clearTimeout(tm);bt.disabled=false;bt.textContent="Finalizar pedido"}
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
  fetch(ORDER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctl?ctl.signal:undefined,
-  body:JSON.stringify({acao:"pedido",nome:nome,end:end,pag:pagto,troco:trc,obs:o,lat:GEO.lat===undefined?null:GEO.lat,lng:GEO.lng===undefined?null:GEO.lng,km:FEE!=null&&GEO.km?GEO.km:null,
+  body:JSON.stringify({acao:"pedido",nome:nome,tel:tel,ts:tsTok,end:end,pag:pagto,troco:trc,obs:o,lat:GEO.lat===undefined?null:GEO.lat,lng:GEO.lng===undefined?null:GEO.lng,km:FEE!=null&&GEO.km?GEO.km:null,
    itens:L.map(function(x){return{n:N[x.id],q:x.q,ex:x.ex.map(function(e){return N[e]})}})})})
  .then(function(r){return r.json()}).then(function(r){
-  livre();
+  livre();tsReset();
   if(!r||!r.ok){$("err").textContent=(r&&r.erro)||"Não foi possível registrar o pedido. Tente de novo.";return}
   pronto({cod:r.cod,chave:r.chave,quando:r.quando||agora(),tot:r.sub,fee:r.fee,nome:nome,end:end,pag:pagto,troco:trc,obs:o,itens:r.itens})
- }).catch(function(){livre();local(true)});
+ }).catch(function(){livre();tsReset();local(true)});
 };
 var BANNERS=[]; /* fotos/promoções que ficam trocando no topo. Ex.: ["banners/promo1.jpg","banners/luigi.jpg"] */
 (function(){var t=$("trk"),dt=$("dots"),pausa=0;
