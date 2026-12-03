@@ -349,6 +349,12 @@ function comanda(d){
   function campo(rot,val){y+=26;tx(rot,M,y,"600 14px "+B,"#6e5c57");par(val,"500 20px "+B,"#241513",26,CW);y+=8}
   campo("CLIENTE",d.nome);campo("ENDEREÇO DE ENTREGA",d.end);campo("PAGAMENTO",d.pag+(d.troco?" (troco para R$ "+d.troco+")":""));
   if(d.obs)campo("OBSERVAÇÕES",d.obs);
+  y+=10;var bt=y,bh=d.fee!=null?78:104;
+  if(!dry){g.fillStyle="#b3170f";g.fillRect(M,bt,CW,bh)}
+  tx("COBRAR DO CLIENTE",M+18,bt+30,"700 20px "+B,"#ffffff");
+  tx(R(d.tot+(d.fee||0)),W-M-18,bt+60,"700 44px "+F,"#ffffff","right");
+  if(d.fee==null)tx("+ entrega a confirmar",M+18,bt+90,"600 17px "+B,"#ffffff");
+  y=bt+bh;
   y+=14;ln(y);y+=30;tx("Garage 359 Hamburgueria · pedido feito pelo cardápio online",W/2,y,"400 14px "+B,"#8a7a74","center");
   y+=28;return y}
  var H=run(true);cv.width=W*S;cv.height=H*S;g=cv.getContext("2d");g.scale(S,S);g.fillStyle="#fff";g.fillRect(0,0,W,H);run(false);return cv}
