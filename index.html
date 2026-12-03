@@ -38,6 +38,9 @@ h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:23px;text-
 h2::before{content:"";width:10px;height:22px;background:var(--rd);transform:skewX(-20deg);flex:none}
 h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#cdd5dc,transparent)}
 .it{display:flex;gap:12px;justify-content:space-between;align-items:center;background:var(--cd);border:1px solid var(--bd);border-left:4px solid var(--rd);border-radius:12px;padding:13px;margin-bottom:10px}
+.it .ph{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--bd);background:var(--bg)}
+.it .ph.sem{object-fit:contain;padding:7px;opacity:.9}
+.it .inf{flex:1;min-width:0}
 .it.sel{border-color:var(--si);border-left-color:var(--rd);box-shadow:0 0 0 1px var(--si) inset}
 .it b{display:block;font-size:18px;font-weight:500;letter-spacing:.02em}
 .it small{display:block;color:var(--mu);font-size:13.5px;margin-top:3px;line-height:1.35}
@@ -186,6 +189,8 @@ function linePrice(l){var p=P[l.id];l.ex.forEach(function(e){p+=P[e]});return p}
 function qty(id){var q=0;L.forEach(function(l){if(l.id==id)q+=l.q});return q}
 function addLine(id,ex,d){var k=key(id,ex),f=null;L.forEach(function(l){if(l.k==k)f=l});
  if(f){f.q+=d;if(f.q<=0)L.splice(L.indexOf(f),1)}else if(d>0)L.push({k:k,id:id,ex:ex.slice(),q:d});upd()}
+var LOGO_IMG="icon-192.png";
+document.addEventListener("error",function(e){var im=e.target;if(im&&im.tagName=="IMG"&&im.classList.contains("ph")&&im.getAttribute("src")!=LOGO_IMG){im.classList.add("sem");im.src=LOGO_IMG}},true);
 function build(){L=[];P={};N={};X=[];EL={};var h="",nv="";
  M.forEach(function(c){c[1].forEach(function(t){P[t[0]]=t[3];N[t[0]]=t[1];if(c[0]=="Adicionais")X.push(t)})});
  M.forEach(function(c,i){if(c[0]=="Adicionais")return;
@@ -193,7 +198,7 @@ function build(){L=[];P={};N={};X=[];EL={};var h="",nv="";
   h+='<section id="s'+i+'"><h2>'+E(c[0])+'</h2>';
   var ok=X.length>0&&COM_ADIC.indexOf(c[0])>-1;
   c[1].forEach(function(t){
-   h+='<div class="it'+(c[0]=="Promoção"?' promo':'')+'"><div class="inf"><b>'+E(t[1])+'</b>'+(t[2]?'<small>'+E(t[2])+'</small>':'')+'<div class="pr">'+R(t[3])+'</div>'+(ok?'<button class="ad" type="button" data-ad="'+t[0]+'">+ Adicionais</button>':'')+'</div><div class="ctl" data-i="'+t[0]+'"></div></div>'});
+   h+='<div class="it'+(c[0]=="Promoção"?' promo':'')+'"><img class="ph'+(t[4]?'':' sem')+'" src="'+E(t[4]||LOGO_IMG)+'" alt="'+E(t[1])+'" loading="lazy" width="76" height="76"><div class="inf"><b>'+E(t[1])+'</b>'+(t[2]?'<small>'+E(t[2])+'</small>':'')+'<div class="pr">'+R(t[3])+'</div>'+(ok?'<button class="ad" type="button" data-ad="'+t[0]+'">+ Adicionais</button>':'')+'</div><div class="ctl" data-i="'+t[0]+'"></div></div>'});
   h+='</section>'});
  $("menu").innerHTML=h;$("nav").innerHTML=nv;upd();obs()}
 function upd(){var tot=0,n=0,h="";
@@ -223,7 +228,8 @@ function fromSheet(txt){
   at=(r[4]||"sim").trim().toLowerCase();
   if(!cat||!nome||isNaN(p)||/^(n|nao|n\u00e3o|0|esgotado|false)$/.test(at))return;
   if(!(cat in idx)){idx[cat]=cats.length;cats.push([cat,[]])}
-  cats[idx[cat]][1].push(["i"+(n++),nome,desc,p])});
+  var foto=(r[5]||"").trim();if(foto.indexOf("https://drive.google.com/thumbnail?id=")!==0)foto="";
+  cats[idx[cat]][1].push(["i"+(n++),nome,desc,p,foto])});
  return cats}
 
 var SHI=null;
