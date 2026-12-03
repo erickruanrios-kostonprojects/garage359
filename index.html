@@ -96,8 +96,8 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 #rsi{display:block;width:100%;max-height:46vh;object-fit:contain;margin:10px 0;border-radius:10px;background:#fff}
 .rsm{color:var(--mu);font-size:14px;margin:8px 0 0}
 #rse{width:100%;padding:16px;border:0;border-radius:12px;background:#22a447;color:#fff;font:700 17px system-ui,sans-serif}
+.lgpd{margin:10px 2px 0;font-size:12px;line-height:1.4;color:var(--mu,#bfa9a5);text-align:center}.lgpd a{color:inherit;text-decoration:underline}
 .rsk{display:block;margin-top:10px;padding:13px;border-radius:10px;background:var(--rd);color:#fff;font:700 15px system-ui,sans-serif;text-align:center;text-decoration:none}
-.okp{margin:0 0 14px;padding:14px;border:1px solid #22a447;border-radius:12px;background:rgba(34,164,71,.12)}.okp p{margin:6px 0 0;font-size:14px;color:var(--mu)}
 .rsr{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .rsr button,.rsr a{flex:1;min-width:110px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:600 14px system-ui,sans-serif;text-align:center;text-decoration:none}
 </style>
@@ -109,7 +109,6 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <main id="menu"></main>
 <main>
 <div id="pedido">
-<div id="okp" class="okp" hidden><b id="okt"></b><p>Se o WhatsApp não abriu ou você ainda não enviou a mensagem, toque em "Enviar meu pedido".</p><div class="rsr"><button type="button" id="okr">Enviar meu pedido</button><button type="button" id="okv">Ver imagem do pedido</button><a id="okk" hidden target="_blank" rel="noopener">📍 Acompanhar</a></div></div>
 <h2>Seu pedido</h2>
 <div id="lista"></div>
 <div class="lnx"><span>Itens</span><span id="itn">R$ 0,00</span></div>
@@ -128,15 +127,16 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <div id="cf"></div>
 <div id="err" role="alert"></div>
 <button id="env" type="button">Finalizar pedido</button>
+<p class="lgpd">Usamos seu nome, telefone, endereço e localização só para preparar e entregar o pedido. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
 <p class="sub">Vamos gerar a imagem do seu pedido para você enviar no WhatsApp do restaurante.</p>
 </div>
 <footer>Garage 359 Hamburgueria · Estrada dos Pinheiros, 359 – Barueri<br>Instagram @garagem359hamburgueria · Fixo (11) 5412-2430</footer>
 </main>
 <div id="bar" class="hide"><button type="button" id="ver"><span id="cnt">0 itens</span><span>Ver pedido · <b id="tot2">R$ 0,00</b></span></button></div>
-<div id="rs" hidden><div class="shb rsb" role="dialog" aria-modal="true" aria-labelledby="rst"><div class="shh"><b id="rst">Seu pedido está pronto</b><button type="button" id="rsc" aria-label="Fechar">×</button></div><p class="rsm" id="rsm"></p><img id="rsi" alt="Imagem do pedido"><button type="button" id="rse"></button><div class="rsr"><button type="button" id="rsd">Baixar imagem</button><button type="button" id="rsy">Copiar imagem</button></div><a id="rsk" class="rsk" hidden target="_blank" rel="noopener">📍 Acompanhar meu pedido</a></div></div>
+<div id="rs" hidden><div class="shb rsb" role="dialog" aria-modal="true" aria-labelledby="rst"><div class="shh"><b id="rst">Seu pedido está pronto</b><button type="button" id="rsc" aria-label="Fechar">×</button></div><p class="rsm" id="rsm"></p><img id="rsi" alt="Imagem do pedido"><button type="button" id="rse"></button><div class="rsr"><button type="button" id="rsd">Baixar imagem</button><button type="button" id="rsy">Copiar imagem</button><a id="rsw" target="_blank" rel="noopener">Abrir conversa</a></div><a id="rsk" class="rsk" hidden target="_blank" rel="noopener">📍 Acompanhar meu pedido</a></div></div>
 <div id="sh" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shh"><b id="shn"></b><button type="button" id="shc" aria-label="Fechar">×</button></div><div id="shx"></div><button type="button" id="shadd"></button></div></div>
 <script>
-var ZAP="5511974779252"; var ORDER_URL="https://script.google.com/macros/s/AKfycbxlKZ5V7bIWe--vP6UtpzVXRIXRaNWX7Nst0cQlBX7lIJKX-EsYfUEU9ym1bbqmLOUN/exec"; /* cole aqui o link /exec do Apps Script (o mesmo do painel) */
+var ZAP="5511974779252"; var ORDER_URL="https://script.google.com/macros/s/AKfycbxNMQfv_tls_i5vToKT8a05lQW4RIjOU9SZKOLbqJllJ_iv1jL8tH8tJ5MrBGyYHpEI/exec"; /* cole aqui o link /exec do Apps Script (o mesmo do painel) */
 var GMAPS_KEY=""; /* opcional: chave do Google (Geocoding API) para mais precisão. Vazia = usa o OpenStreetMap, grátis */
 var M=[
 ["Promoção",[["pr","Batata + refri","Porção de batata frita e refrigerante lata",14.99]]],
@@ -213,7 +213,7 @@ function upd(){var tot=0,n=0,h="";
   el.innerHTML=q?'<button class="m" data-d="-1" data-i="'+k+'" aria-label="Tirar um">−</button><span>'+q+'</span><button data-d="1" data-i="'+k+'" aria-label="Adicionar mais um">+</button>':'<button data-d="1" data-i="'+k+'" aria-label="Adicionar">+</button>';
   var it=el.closest(".it");if(it)it.classList.toggle("sel",q>0)});
  $("itn").textContent=R(tot);var T=tot+(FEE||0);$("tot").textContent=R(T);$("tot2").textContent=R(T);$("cnt").textContent=n+(n==1?" item":" itens");
- $("bar").classList.toggle("hide",!n);if(n&&$("okp"))$("okp").hidden=true}
+ $("bar").classList.toggle("hide",!n)}
 var SHEET_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSeSUl80ZVZWbeTFfUdw3zlipV2XR9LUqeGuj-QIG6AqI1dZMM6Ff6eJQk75SBN1ASud4zXl8ftqyNS/pub?gid=1710026744&single=true&output=csv"; /* cole aqui o link CSV da planilha publicada */
 function csv(t){var r=[],row=[],f="",q=false,i=0,c;
  for(;i<t.length;i++){c=t[i];
@@ -351,12 +351,6 @@ function comanda(d){
   function campo(rot,val){y+=26;tx(rot,M,y,"600 14px "+B,"#6e5c57");par(val,"500 20px "+B,"#241513",26,CW);y+=8}
   campo("CLIENTE",d.nome);campo("ENDEREÇO DE ENTREGA",d.end);campo("PAGAMENTO",d.pag+(d.troco?" (troco para R$ "+d.troco+")":""));
   if(d.obs)campo("OBSERVAÇÕES",d.obs);
-  y+=10;var bt=y,bh=d.fee!=null?78:104;
-  if(!dry){g.fillStyle="#b3170f";g.fillRect(M,bt,CW,bh)}
-  tx("COBRAR DO CLIENTE",M+18,bt+30,"700 20px "+B,"#ffffff");
-  tx(R(d.tot+(d.fee||0)),W-M-18,bt+60,"700 44px "+F,"#ffffff","right");
-  if(d.fee==null)tx("+ entrega a confirmar",M+18,bt+90,"600 17px "+B,"#ffffff");
-  y=bt+bh;
   y+=14;ln(y);y+=30;tx("Garage 359 Hamburgueria · pedido feito pelo cardápio online",W/2,y,"400 14px "+B,"#8a7a74","center");
   y+=28;return y}
  var H=run(true);cv.width=W*S;cv.height=H*S;g=cv.getContext("2d");g.scale(S,S);g.fillStyle="#fff";g.fillRect(0,0,W,H);run(false);return cv}
@@ -365,20 +359,18 @@ var CUR=null;
 function compartilhar(){try{navigator.share({files:[CUR.file],text:CUR.cap}).catch(function(){})}catch(e){}}
 function mostrar(can){
  $("rsi").src=CUR.url;
- $("rsm").textContent="Toque em \"Enviar meu pedido\" e envie a mensagem no WhatsApp. Se quiser, baixe ou copie a imagem do pedido e anexe na conversa.";
- $("rse").textContent="Enviar meu pedido";
- $("rse").onclick=function(){window.open(CUR.wa,"_blank");fechaRs()};
+ $("rsm").textContent=can?"Toque em \"Enviar no WhatsApp\", escolha o WhatsApp e depois o contato do restaurante. Confira a imagem antes de enviar.":"1) Baixe ou copie a imagem. 2) Abra a conversa do restaurante e anexe a imagem.";
+ $("rse").textContent=can?"Enviar no WhatsApp":"Abrir conversa no WhatsApp";
+ $("rse").onclick=can?compartilhar:function(){window.open(CUR.wa,"_blank")};
  $("rsy").hidden=!(navigator.clipboard&&window.ClipboardItem);$("rsy").textContent="Copiar imagem";
  $("rsk").hidden=!CUR.lk;if(CUR.lk)$("rsk").href=CUR.lk;
+ $("rsw").href=CUR.wa;$("rsw").hidden=!can;
  $("rs").hidden=false}
 $("rsd").onclick=function(){var a=document.createElement("a");a.href=CUR.url;a.download=CUR.file.name;document.body.appendChild(a);a.click();a.remove()};
 $("rsy").onclick=function(){try{navigator.clipboard.write([new ClipboardItem({"image/png":CUR.blob})]).then(function(){$("rsy").textContent="Imagem copiada"},function(){$("rsy").textContent="Não foi possível copiar"})}catch(x){}};
-function fechaRs(){$("rs").hidden=true;if(!CUR)return;$("okt").textContent="✅ Pedido #"+CUR.cod+" registrado";$("okk").hidden=!CUR.lk;if(CUR.lk)$("okk").href=CUR.lk;$("okp").hidden=false;try{$("okp").scrollIntoView({block:"center"})}catch(x){}}
-$("okr").onclick=function(){if(CUR)window.open(CUR.wa,"_blank")};
-$("okv").onclick=function(){if(CUR)$("rs").hidden=false};
-$("rsc").onclick=fechaRs;
-$("rs").onclick=function(e){if(e.target==$("rs"))fechaRs()};
-document.addEventListener("keydown",function(e){if(e.key=="Escape"&&!$("rs").hidden)fechaRs()});
+$("rsc").onclick=function(){$("rs").hidden=true};
+$("rs").onclick=function(e){if(e.target==$("rs"))$("rs").hidden=true};
+document.addEventListener("keydown",function(e){if(e.key=="Escape")$("rs").hidden=true});
 var TS_SITEKEY="",TSW=null; /* chave do SITE do Cloudflare Turnstile (anti-robô). Vazia = desligado */
 function tsReset(){try{if(window.turnstile&&TSW!==null)turnstile.reset(TSW)}catch(x){}}
 if(TS_SITEKEY){window.tsPronto=function(){try{TSW=turnstile.render("#cf",{sitekey:TS_SITEKEY,theme:"dark",language:"pt-br"})}catch(x){}};
@@ -404,10 +396,9 @@ $("env").onclick=function(){
  function pronto(d){
   var url=comanda(d).toDataURL("image/png"),blob=blobDe(url),file=new File([blob],"pedido-garage359-"+d.cod+".png",{type:"image/png"});
   var lk=d.chave?location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"")+"acompanhar.html?p="+encodeURIComponent(d.cod)+"&k="+encodeURIComponent(d.chave):"";
-  CUR={cod:d.cod,file:file,blob:blob,url:url,lk:lk,
+  CUR={file:file,blob:blob,url:url,lk:lk,
    cap:"Pedido Garage 359 #"+d.cod+" – "+nome+(GEO.lat?"\nMapa: https://www.google.com/maps/search/?api=1&query="+GEO.lat+","+GEO.lng:"")+(lk?"\nAcompanhe seu pedido: "+lk:""),
    wa:"https://wa.me/"+ZAP+"?text="+encodeURIComponent("Olá! Segue meu pedido #"+d.cod+" (imagem do pedido anexada)."+(lk?"\n\nAcompanhe seu pedido: "+lk:""))};
-  L=[];upd();$("obs").value="";$("troco").value="";$("trc").hidden=true;$("okp").hidden=true;$("err").textContent="";
   mostrar(!!(navigator.canShare&&navigator.canShare({files:[file]})))}
  function local(off){
   pronto({cod:(off?"OFF-":"")+cod(),quando:agora(),tot:tot,fee:FEE,nome:nome,end:end,pag:pagto,troco:trc,obs:o,off:off,
