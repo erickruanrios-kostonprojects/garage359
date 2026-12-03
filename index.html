@@ -310,7 +310,7 @@ $("loc").onclick=usarLoc;
 $("geo").addEventListener("click",function(e){if(!e.target.closest("#outro"))return;e.preventDefault();seq++;LOCM=false;FEE=null;AREA="";GEO={q:""};CALCING=false;setGeo("");rf();$("end").focus()});
 $("end").addEventListener("change",calc);
 $("end").addEventListener("input",function(){if(LOCM)return;if(GEO.q&&GEO.q!=this.value.trim()){seq++;FEE=null;AREA="";CALCING=false;GEO={q:""};setGeo("");$("tx").textContent="a calcular";upd()}});
-$("avs").textContent="🛵 A taxa de entrega é calculada pelo endereço ou pela sua localização. Entregamos até "+RAIO_KM+" km do restaurante.";
+$("avs").textContent="🛵 A taxa de entrega é calculada pelo endereço ou pela sua localização.";
 function cod(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="";for(var i=0;i<4;i++)c+=a.charAt(Math.floor(Math.random()*a.length));return c}
 function wrapT(g,t,w){var ws=String(t).split(/\s+/),ls=[],c="";ws.forEach(function(x){var tt=c?c+" "+x:x;if(g.measureText(tt).width>w&&c){ls.push(c);c=x}else c=tt});if(c)ls.push(c);return ls.length?ls:[""]}
 function comanda(d){
