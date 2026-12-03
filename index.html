@@ -131,7 +131,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin:26px auto 0;max-w
 <footer>Garage 359 Hamburgueria · Estrada dos Pinheiros, 359 – Barueri<br>Instagram @garagem359hamburgueria · Fixo (11) 5412-2430</footer>
 </main>
 <div id="bar" class="hide"><button type="button" id="ver"><span id="cnt">0 itens</span><span>Ver pedido · <b id="tot2">R$ 0,00</b></span></button></div>
-<div id="rs" hidden><div class="shb rsb" role="dialog" aria-modal="true" aria-labelledby="rst"><div class="shh"><b id="rst">Seu pedido está pronto</b><button type="button" id="rsc" aria-label="Fechar">×</button></div><p class="rsm" id="rsm"></p><img id="rsi" alt="Imagem do pedido"><button type="button" id="rse"></button><div class="rsr"><button type="button" id="rsd">Baixar imagem</button><button type="button" id="rsy">Copiar imagem</button><a id="rsw" target="_blank" rel="noopener">Abrir conversa</a></div><a id="rsk" class="rsk" hidden target="_blank" rel="noopener">📍 Acompanhar meu pedido</a></div></div>
+<div id="rs" hidden><div class="shb rsb" role="dialog" aria-modal="true" aria-labelledby="rst"><div class="shh"><b id="rst">Seu pedido está pronto</b><button type="button" id="rsc" aria-label="Fechar">×</button></div><p class="rsm" id="rsm"></p><img id="rsi" alt="Imagem do pedido"><button type="button" id="rse"></button><div class="rsr"><button type="button" id="rsd">Baixar imagem</button><button type="button" id="rsy">Copiar imagem</button><button type="button" id="rsw">Enviar no WhatsApp</button></div><a id="rsk" class="rsk" hidden target="_blank" rel="noopener">📍 Acompanhar meu pedido</a></div></div>
 <div id="sh" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shh"><b id="shn"></b><button type="button" id="shc" aria-label="Fechar">×</button></div><div id="shx"></div><button type="button" id="shadd"></button></div></div>
 <script>
 var ZAP="5511974779252"; var ORDER_URL="https://script.google.com/macros/s/AKfycbxlKZ5V7bIWe--vP6UtpzVXRIXRaNWX7Nst0cQlBX7lIJKX-EsYfUEU9ym1bbqmLOUN/exec"; /* cole aqui o link /exec do Apps Script (o mesmo do painel) */
@@ -363,12 +363,12 @@ var CUR=null;
 function compartilhar(){try{navigator.share({files:[CUR.file],text:CUR.cap}).catch(function(){})}catch(e){}}
 function mostrar(can){
  $("rsi").src=CUR.url;
- $("rsm").textContent=can?"Toque em \"Enviar no WhatsApp\", escolha o WhatsApp e depois o contato do restaurante. Confira a imagem antes de enviar.":"1) Baixe ou copie a imagem. 2) Abra a conversa do restaurante e anexe a imagem.";
- $("rse").textContent=can?"Enviar no WhatsApp":"Abrir conversa no WhatsApp";
- $("rse").onclick=can?compartilhar:function(){window.open(CUR.wa,"_blank")};
+ $("rsm").textContent=can?"Toque em \"Abrir conversa no WhatsApp\" e envie a mensagem. Para mandar a imagem do pedido junto, use \"Enviar no WhatsApp\" abaixo.":"1) Baixe ou copie a imagem. 2) Abra a conversa do restaurante e anexe a imagem.";
+ $("rse").textContent="Abrir conversa no WhatsApp";
+ $("rse").onclick=function(){window.open(CUR.wa,"_blank")};
  $("rsy").hidden=!(navigator.clipboard&&window.ClipboardItem);$("rsy").textContent="Copiar imagem";
  $("rsk").hidden=!CUR.lk;if(CUR.lk)$("rsk").href=CUR.lk;
- $("rsw").href=CUR.wa;$("rsw").hidden=!can;
+ $("rsw").onclick=compartilhar;$("rsw").hidden=!can;
  $("rs").hidden=false}
 $("rsd").onclick=function(){var a=document.createElement("a");a.href=CUR.url;a.download=CUR.file.name;document.body.appendChild(a);a.click();a.remove()};
 $("rsy").onclick=function(){try{navigator.clipboard.write([new ClipboardItem({"image/png":CUR.blob})]).then(function(){$("rsy").textContent="Imagem copiada"},function(){$("rsy").textContent="Não foi possível copiar"})}catch(x){}};
