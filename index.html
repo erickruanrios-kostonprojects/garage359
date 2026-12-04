@@ -361,15 +361,20 @@ function comanda(d){
  var H=run(true);cv.width=W*S;cv.height=H*S;g=cv.getContext("2d");g.scale(S,S);g.fillStyle="#fff";g.fillRect(0,0,W,H);run(false);return cv}
 function blobDe(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/png"})}
 var CUR=null;
-function compartilhar(){try{navigator.share({files:[CUR.file],text:CUR.cap}).catch(function(){})}catch(e){}}
+var IDA=false;
+/* depois de enviar pelo WhatsApp, ao voltar para o site a página volta para o início */
+function topo(){if(!IDA)return;IDA=false;window.scrollTo(0,0);var m=$("rs");if(m)m.scrollTop=0;var b=m&&m.querySelector(".rsb");if(b)b.scrollTop=0}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)topo()});
+window.addEventListener("pageshow",topo);window.addEventListener("focus",function(){setTimeout(topo,50)});
+function compartilhar(){IDA=true;try{navigator.share({files:[CUR.file],text:CUR.cap}).then(function(){setTimeout(topo,50)},function(){setTimeout(topo,50)})}catch(e){}}
 function mostrar(can){
  $("rsi").src=CUR.url;
  $("rsm").textContent=can?"Toque em \"Enviar no WhatsApp\", escolha o WhatsApp e depois o contato do restaurante. Confira a imagem antes de enviar.":"1) Baixe ou copie a imagem. 2) Abra a conversa do restaurante e anexe a imagem.";
  $("rse").textContent=can?"Enviar no WhatsApp":"Abrir conversa no WhatsApp";
- $("rse").onclick=can?compartilhar:function(){window.open(CUR.wa,"_blank")};
+ $("rse").onclick=can?compartilhar:function(){IDA=true;window.open(CUR.wa,"_blank")};
  $("rsy").hidden=!(navigator.clipboard&&window.ClipboardItem);$("rsy").textContent="Copiar imagem";
  $("rsk").hidden=!CUR.lk;if(CUR.lk)$("rsk").href=CUR.lk;
- $("rsw").href=CUR.wa;$("rsw").hidden=!can;
+ $("rsw").href=CUR.wa;$("rsw").hidden=!can;$("rsw").onclick=function(){IDA=true};
  $("rs").hidden=false}
 $("rsd").onclick=function(){var a=document.createElement("a");a.href=CUR.url;a.download=CUR.file.name;document.body.appendChild(a);a.click();a.remove()};
 $("rsy").onclick=function(){try{navigator.clipboard.write([new ClipboardItem({"image/png":CUR.blob})]).then(function(){$("rsy").textContent="Imagem copiada"},function(){$("rsy").textContent="Não foi possível copiar"})}catch(x){}};
