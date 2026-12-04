@@ -299,7 +299,7 @@ function calc(){
   setGeo(e=="nf"?"Não encontramos esse endereço. Confira rua, número e cidade, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="vago"?"Informe rua e número para calcular a taxa. Se preferir, envie assim e o restaurante confirma.":"Não foi possível calcular a taxa agora. O restaurante confirma pelo WhatsApp.","er");rf()})
 }
 function usarLoc(){
- var id=++seq;
+ var id=++seq;clearTimeout(DBT);
  if(!navigator.geolocation){setGeo("Seu aparelho não permite compartilhar a localização. Digite o endereço.","er");return}
  LOCM=false;FEE=null;AREA="";GEO={q:""};CALCING=true;setGeo("Obtendo sua localização…");rf();
  navigator.geolocation.getCurrentPosition(function(pos){
@@ -311,7 +311,7 @@ function usarLoc(){
   Promise.all([rota(p),fT(NOM+"reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=pt-BR&lat="+p.lat+"&lon="+p.lng,6000).then(function(r){return r.json()}).then(function(j){return nomAddr(j.address)}).catch(function(){return""})]).then(function(r){
    if(id!=seq)return;
    GEO.fmt=r[1]||"localização compartilhada pelo cliente";
-   if(r[1]&&!$("end").value.trim())$("end").value=r[1];
+   if(r[1]&&!$("end").value.trim())$("end").value=r[1];GEO.fill=$("end").value.trim();
    okFee(r[0],"📍 Usando sua localização"+(r[1]?": "+E(r[1]):"")+". Confira o número e o complemento no campo acima.")})
  },function(err){if(id!=seq)return;CALCING=false;LOCM=false;GEO={q:""};
   setGeo(err&&err.code==1?"Sem permissão para usar a localização. Digite o endereço.":"Não foi possível obter sua localização. Digite o endereço.","er");rf()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})
@@ -319,7 +319,12 @@ function usarLoc(){
 $("loc").onclick=usarLoc;
 $("geo").addEventListener("click",function(e){if(!e.target.closest("#outro"))return;e.preventDefault();seq++;LOCM=false;FEE=null;AREA="";GEO={q:""};CALCING=false;setGeo("");rf();$("end").focus()});
 $("end").addEventListener("change",calc);
-$("end").addEventListener("input",function(){if(LOCM)return;if(GEO.q&&GEO.q!=this.value.trim()){seq++;FEE=null;AREA="";CALCING=false;GEO={q:""};setGeo("");$("tx").textContent="a calcular";upd()}});
+var DBT=0;
+/* endereço mudou (mesmo depois de "Usar minha localização"): descarta a taxa antiga e recalcula na hora, assim que a pessoa para de digitar */
+$("end").addEventListener("input",function(){var v=this.value.trim();
+ if(LOCM){if(v===(GEO.fill||""))return;LOCM=false}
+ if(GEO.q!==v||FEE!=null||AREA){seq++;FEE=null;AREA="";CALCING=false;GEO={q:""};setGeo("");$("tx").textContent=v?"a calcular":"a informar";upd()}
+ clearTimeout(DBT);if(v.length>=8)DBT=setTimeout(calc,1200)});
 $("avs").textContent="🛵 A taxa de entrega é calculada pelo endereço ou pela sua localização.";
 function cod(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="";for(var i=0;i<4;i++)c+=a.charAt(Math.floor(Math.random()*a.length));return c}
 function wrapT(g,t,w){var ws=String(t).split(/\s+/),ls=[],c="";ws.forEach(function(x){var tt=c?c+" "+x:x;if(g.measureText(tt).width>w&&c){ls.push(c);c=x}else c=tt});if(c)ls.push(c);return ls.length?ls:[""]}
@@ -381,6 +386,7 @@ $("env").onclick=function(){
  var tot=0,l="";
  L.forEach(function(x){var p=linePrice(x)*x.q;tot+=p;l+=x.q+"x "+N[x.id]+(x.ex.length?" (+ "+exTxt(x.ex)+")":"")+" – "+R(p)+"\n"});
  var nome=$("nome").value.trim(),end=$("end").value.trim();
+ if(LOCM&&end!==(GEO.fill||""))LOCM=false;
  if(!l){$("err").textContent="Adicione pelo menos um item.";return}
  if(!nome||!end){$("err").textContent="Preencha seu nome e o endereço de entrega.";return}
  var tel=$("tel").value.replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
