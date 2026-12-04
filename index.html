@@ -371,7 +371,7 @@ $("rsy").onclick=function(){try{navigator.clipboard.write([new ClipboardItem({"i
 $("rsc").onclick=function(){$("rs").hidden=true};
 $("rs").onclick=function(e){if(e.target==$("rs"))$("rs").hidden=true};
 document.addEventListener("keydown",function(e){if(e.key=="Escape")$("rs").hidden=true});
-var TS_SITEKEY="",TSW=null; /* chave do SITE do Cloudflare Turnstile (anti-robô). Vazia = desligado */
+var TS_SITEKEY="0x4AAAAAAGfFC-Ng3aK2vOVA",TSW=null; /* chave do SITE do Cloudflare Turnstile (anti-robô). Vazia = desligado */
 function tsReset(){try{if(window.turnstile&&TSW!==null)turnstile.reset(TSW)}catch(x){}}
 if(TS_SITEKEY){window.tsPronto=function(){try{TSW=turnstile.render("#cf",{sitekey:TS_SITEKEY,theme:"dark",language:"pt-br"})}catch(x){}};
  var tsS=document.createElement("script");tsS.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsPronto";tsS.async=true;tsS.defer=true;document.head.appendChild(tsS)}
