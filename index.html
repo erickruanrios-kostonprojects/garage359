@@ -263,23 +263,32 @@ function setGeo(t,c){var g=$("geo");g.className="geo "+(c||"");g.textContent=t}
 function setGeoH(h,c){var g=$("geo");g.className="geo "+(c||"");g.innerHTML=h}
 function rota(p){return fT("https://router.project-osrm.org/route/v1/driving/"+LOJA.lng+","+LOJA.lat+";"+p.lng+","+p.lat+"?overview=false",6000).then(function(r){return r.json()}).then(function(j){return j.routes[0].distance/1000}).catch(function(){return hv(LOJA,p)*1.3})}
 function nomAddr(a){a=a||{};var r=a.road?a.road+(a.house_number?", "+a.house_number:""):"";return [r,a.suburb||a.neighbourhood||a.city_district||"",a.city||a.town||a.village||a.municipality||""].filter(Boolean).join(", ")}
-function nomSearch(q){var vb=(LOJA.lng-.2)+","+(LOJA.lat+.2)+","+(LOJA.lng+.2)+","+(LOJA.lat-.2);
- return fT(NOM+"search?format=jsonv2&addressdetails=1&limit=1&countrycodes=br&accept-language=pt-BR&viewbox="+vb+"&q="+encodeURIComponent(q),8000).then(function(r){return r.json()})}
-function geoNom(q){return nomSearch(q).then(function(a){
+function nomSearch(q,bd){var vb=(LOJA.lng-.2)+","+(LOJA.lat+.2)+","+(LOJA.lng+.2)+","+(LOJA.lat-.2);
+ return fT(NOM+"search?format=jsonv2&addressdetails=1&limit=8&countrycodes=br&accept-language=pt-BR&viewbox="+vb+(bd?"&bounded=1":"")+"&q="+encodeURIComponent(q),8000).then(function(r){return r.json()})}
+/* escolhe, entre vários resultados, o mais próximo da loja (evita rua homônima em outra cidade) */
+function maisPerto(l){return l.sort(function(a,b){return hv(LOJA,a)-hv(LOJA,b)})[0]}
+function nomPick(a){return maisPerto(a.filter(function(r){var ad=r.address||{};return ad.road||ad.suburb||ad.neighbourhood}).map(function(r){return{lat:+r.lat,lng:+r.lon,fmt:nomAddr(r.address||{})||r.display_name}}))}
+function geoNom(q){var q2=q.replace(/(^|[\s,])\d{1,5}(?![\d-])/,"$1");
+ return nomSearch(q,1).then(function(a){
   if(a.length)return a;
-  var q2=q.replace(/(^|[\s,])\d{1,5}(?![\d-])/,"$1");
-  return q2!=q?nomSearch(q2):a}).then(function(a){
+  return nomSearch(q)}).then(function(a){
+  if(a.length||q2==q)return a;
+  return nomSearch(q2,1).then(function(b){return b.length?b:nomSearch(q2)})}).then(function(a){
   if(!a.length)throw "nf";
-  var r=a[0],ad=r.address||{};
-  if(!ad.road&&!ad.suburb&&!ad.neighbourhood)throw "vago";
-  return{lat:+r.lat,lng:+r.lon,fmt:nomAddr(ad)||r.display_name}})}
+  var p=nomPick(a);
+  if(!p)throw "vago";
+  return p})}
 function geoGoogle(q){return fT("https://maps.googleapis.com/maps/api/geocode/json?address="+encodeURIComponent(q+", Brasil")+"&components=country:BR&language=pt-BR&region=br&bounds="+(LOJA.lat-.2)+","+(LOJA.lng-.2)+"|"+(LOJA.lat+.2)+","+(LOJA.lng+.2)+"&key="+GMAPS_KEY,8000).then(function(r){return r.json()}).then(function(j){
   if(j.status=="ZERO_RESULTS")throw "nf";
   if(j.status!="OK"||!j.results||!j.results[0]){console.warn("Geocoding:",j.status,j.error_message);throw "api"}
-  var r=j.results[0],ty=r.types||[];
-  if(!ty.some(function(t){return["street_address","route","premise","subpremise"].indexOf(t)>-1}))throw "vago";
-  return{lat:r.geometry.location.lat,lng:r.geometry.location.lng,fmt:r.formatted_address.replace(/,?\s*Brasil$/,"")}})}
-function geoAddr(q){return GMAPS_KEY?geoGoogle(q):geoNom(q)}
+  var ok=j.results.filter(function(r){return(r.types||[]).some(function(t){return["street_address","route","premise","subpremise"].indexOf(t)>-1})});
+  if(!ok.length)throw "vago";
+  return maisPerto(ok.map(function(r){return{lat:r.geometry.location.lat,lng:r.geometry.location.lng,fmt:r.formatted_address.replace(/,?\s*Brasil$/,"")}}))})}
+function geoAddr(q){var g=GMAPS_KEY?geoGoogle:geoNom;
+ return g(q).then(function(p){
+  if(hv(LOJA,p)<=RAIO_KM||/(^|[\s,-])SP\b/i.test(q))return p;
+  /* resultado longe: tenta de novo restringindo ao estado de SP e fica com o mais próximo */
+  return g(q+", SP").then(function(p2){return hv(LOJA,p2)<hv(LOJA,p)?p2:p},function(){return p})})}
 function rf(){$("tx").textContent=CALCING?"calculando…":FEE!=null?R(FEE):AREA=="fora"?"fora da área":(GEO.q||GEO.loc)?"a confirmar":"a informar";upd()}
 function outro(){return LOCM?'<a href="#" id="outro">Usar outro endereço</a>':""}
 function fora(){AREA="fora";FEE=null;CALCING=false;
