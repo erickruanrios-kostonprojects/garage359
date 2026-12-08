@@ -255,40 +255,40 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 $("ver").onclick=function(){$("pedido").scrollIntoView({behavior:"smooth"})};
 function pg(){return document.querySelector("input[name=pg]:checked").value}
 $("pg").onchange=function(){$("trc").hidden=pg()!="Dinheiro"};
-var LOJA={lat:-23.539977,lng:-46.86593}, RAIO_KM=15, KM_VALOR=1.75, TAXA_MIN=5, LIMITE_GEO=80; /* regras da entrega: raio, valor por km e taxa mínima. LIMITE_GEO não bloqueia pedido: acima disso o endereço foi localizado errado e a taxa fica a confirmar */
+var LOJA={lat:-23.539977,lng:-46.86593}, RAIO_KM=15, KM_VALOR=1.75, TAXA_MIN=5; /* regras da entrega: raio, valor por km e taxa mínima */
 var FEE=null,AREA="",GEO={q:""},CALCING=false,LOCM=false,seq=0,NOM="https://nominatim.openstreetmap.org/";
 function hv(a,b){var k=Math.PI/180,x=Math.sin((b.lat-a.lat)*k/2),y=Math.sin((b.lng-a.lng)*k/2),z=x*x+Math.cos(a.lat*k)*Math.cos(b.lat*k)*y*y;return 12742*Math.asin(Math.sqrt(z))}
 function fT(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);return fetch(u,{signal:c.signal}).finally(function(){clearTimeout(t)})}
 function setGeo(t,c){var g=$("geo");g.className="geo "+(c||"");g.textContent=t}
 function setGeoH(h,c){var g=$("geo");g.className="geo "+(c||"");g.innerHTML=h}
-function rota(p){return fT("https://router.project-osrm.org/route/v1/driving/"+LOJA.lng+","+LOJA.lat+";"+p.lng+","+p.lat+"?overview=false",6000).then(function(r){return r.json()}).then(function(j){var k=j.routes[0].distance/1000,r=hv(LOJA,p);return k>r*3+5?r*1.3:k}).catch(function(){return hv(LOJA,p)*1.3})}
+function rota(p){return fT("https://router.project-osrm.org/route/v1/driving/"+LOJA.lng+","+LOJA.lat+";"+p.lng+","+p.lat+"?overview=false",6000).then(function(r){return r.json()}).then(function(j){return j.routes[0].distance/1000}).catch(function(){return hv(LOJA,p)*1.3})}
 function nomAddr(a){a=a||{};var r=a.road?a.road+(a.house_number?", "+a.house_number:""):"";return [r,a.suburb||a.neighbourhood||a.city_district||"",a.city||a.town||a.village||a.municipality||""].filter(Boolean).join(", ")}
-function nomSearch(q,bd){var vb=(LOJA.lng-.2)+","+(LOJA.lat+.2)+","+(LOJA.lng+.2)+","+(LOJA.lat-.2);
- return fT(NOM+"search?format=jsonv2&addressdetails=1&limit=8&countrycodes=br&accept-language=pt-BR&viewbox="+vb+(bd?"&bounded=1":"")+"&q="+encodeURIComponent(q),8000).then(function(r){return r.json()})}
-/* escolhe, entre vários resultados, o mais próximo da loja (evita rua homônima em outra cidade) */
-function maisPerto(l){return l.sort(function(a,b){return hv(LOJA,a)-hv(LOJA,b)})[0]}
-function nomPick(a){return maisPerto(a.filter(function(r){var ad=r.address||{};return ad.road||ad.suburb||ad.neighbourhood}).map(function(r){return{lat:+r.lat,lng:+r.lon,fmt:nomAddr(r.address||{})||r.display_name}}))}
-function geoNom(q){var q2=q.replace(/(^|[\s,])\d{1,5}(?![\d-])/,"$1");
- return nomSearch(q,1).then(function(a){
+function nomSearch(q){var vb=(LOJA.lng-.2)+","+(LOJA.lat+.2)+","+(LOJA.lng+.2)+","+(LOJA.lat-.2);
+ return fT(NOM+"search?format=jsonv2&addressdetails=1&limit=1&countrycodes=br&accept-language=pt-BR&viewbox="+vb+"&q="+encodeURIComponent(q),8000).then(function(r){return r.json()})}
+/* confere se a rua encontrada é mesmo a que a pessoa digitou (evita cobrar a taxa de uma rua de nome parecido) */
+function tk(x){var ab={dr:"doutor",dra:"doutora",prof:"professor",profa:"professora",pe:"padre",cel:"coronel",gen:"general",sta:"santa",sto:"santo",eng:"engenheiro",cap:"capitao",ten:"tenente",vl:"vila",jd:"jardim"},st={rua:1,r:1,avenida:1,av:1,alameda:1,al:1,travessa:1,tv:1,estrada:1,est:1,rodovia:1,rod:1,praca:1,pca:1,largo:1,de:1,da:1,do:1,das:1,dos:1,e:1,n:1,numero:1};
+ return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean).map(function(w){return ab[w]||w}).filter(function(w){return !st[w]})}
+function mesmaRua(digitado,achada){
+ var rua=String(digitado||"").split(/[,\-–]|\s\d/)[0],t=tk(rua),f=tk(achada);
+ if(!t.length||!f.length)return true;
+ var c=0;t.forEach(function(w){if(f.indexOf(w)>-1)c++});
+ return c/t.length>=.67&&c/f.length>=.5}
+function geoNom(q){return nomSearch(q).then(function(a){
   if(a.length)return a;
-  return nomSearch(q)}).then(function(a){
-  if(a.length||q2==q)return a;
-  return nomSearch(q2,1).then(function(b){return b.length?b:nomSearch(q2)})}).then(function(a){
+  var q2=q.replace(/(^|[\s,])\d{1,5}(?![\d-])/,"$1");
+  return q2!=q?nomSearch(q2):a}).then(function(a){
   if(!a.length)throw "nf";
-  var p=nomPick(a);
-  if(!p)throw "vago";
-  return p})}
+  var r=a[0],ad=r.address||{};
+  if(!ad.road&&!ad.suburb&&!ad.neighbourhood)throw "vago";
+  if(ad.road&&!mesmaRua(q,ad.road))throw "dif";
+  return{lat:+r.lat,lng:+r.lon,fmt:nomAddr(ad)||r.display_name}})}
 function geoGoogle(q){return fT("https://maps.googleapis.com/maps/api/geocode/json?address="+encodeURIComponent(q+", Brasil")+"&components=country:BR&language=pt-BR&region=br&bounds="+(LOJA.lat-.2)+","+(LOJA.lng-.2)+"|"+(LOJA.lat+.2)+","+(LOJA.lng+.2)+"&key="+GMAPS_KEY,8000).then(function(r){return r.json()}).then(function(j){
   if(j.status=="ZERO_RESULTS")throw "nf";
   if(j.status!="OK"||!j.results||!j.results[0]){console.warn("Geocoding:",j.status,j.error_message);throw "api"}
-  var ok=j.results.filter(function(r){return(r.types||[]).some(function(t){return["street_address","route","premise","subpremise"].indexOf(t)>-1})});
-  if(!ok.length)throw "vago";
-  return maisPerto(ok.map(function(r){return{lat:r.geometry.location.lat,lng:r.geometry.location.lng,fmt:r.formatted_address.replace(/,?\s*Brasil$/,"")}}))})}
-function geoAddr(q){var g=GMAPS_KEY?geoGoogle:geoNom;
- return g(q).then(function(p){
-  if(hv(LOJA,p)<=RAIO_KM||/(^|[\s,-])SP\b/i.test(q))return p;
-  /* resultado longe: tenta de novo restringindo ao estado de SP e fica com o mais próximo */
-  return g(q+", SP").then(function(p2){return hv(LOJA,p2)<hv(LOJA,p)?p2:p},function(){return p})})}
+  var r=j.results[0],ty=r.types||[];
+  if(!ty.some(function(t){return["street_address","route","premise","subpremise"].indexOf(t)>-1}))throw "vago";
+  return{lat:r.geometry.location.lat,lng:r.geometry.location.lng,fmt:r.formatted_address.replace(/,?\s*Brasil$/,"")}})}
+function geoAddr(q){return GMAPS_KEY?geoGoogle(q):geoNom(q)}
 function rf(){$("tx").textContent=CALCING?"calculando…":FEE!=null?R(FEE):AREA=="fora"?"fora da área":(GEO.q||GEO.loc)?"a confirmar":"a informar";upd()}
 function outro(){return LOCM?'<a href="#" id="outro">Usar outro endereço</a>':""}
 function fora(){AREA="fora";FEE=null;CALCING=false;
@@ -301,11 +301,11 @@ function calc(){
  CALCING=true;setGeo("Calculando a taxa de entrega…");rf();
  return geoAddr(q).then(function(p){
   if(id!=seq)return;
-  if(hv(LOJA,p)>LIMITE_GEO)throw "longe";
   GEO={q:q,lat:p.lat,lng:p.lng,fmt:p.fmt};
+  if(hv(LOJA,p)>RAIO_KM)return fora();
   return rota(p).then(function(km){if(id!=seq)return;okFee(km,"📍 Entregando em: "+E(p.fmt))})
  }).catch(function(e){if(id!=seq)return;FEE=null;AREA="";CALCING=false;
-  setGeo(e=="longe"?"Não localizamos esse endereço perto do restaurante. Confira o bairro e a cidade, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="nf"?"Não encontramos esse endereço. Confira rua, número e cidade, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="vago"?"Informe rua e número para calcular a taxa. Se preferir, envie assim e o restaurante confirma.":"Não foi possível calcular a taxa agora. O restaurante confirma pelo WhatsApp.","er");rf()})
+  setGeo(e=="dif"?"Encontramos só uma rua de nome parecido, então não vamos cobrar a taxa dela. Confira o nome da rua, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="nf"?"Não encontramos esse endereço. Confira rua, número e cidade, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="vago"?"Informe rua e número para calcular a taxa. Se preferir, envie assim e o restaurante confirma.":"Não foi possível calcular a taxa agora. O restaurante confirma pelo WhatsApp.","er");rf()})
 }
 function usarLoc(){
  var id=++seq;clearTimeout(DBT);
@@ -315,8 +315,8 @@ function usarLoc(){
   if(id!=seq)return;
   var p={lat:pos.coords.latitude,lng:pos.coords.longitude};
   if(pos.coords.accuracy>1500){CALCING=false;setGeo("Não conseguimos uma localização precisa. Digite o endereço.","er");rf();return}
-  if(hv(LOJA,p)>LIMITE_GEO){CALCING=false;setGeo("Sua localização parece estar longe do restaurante. Digite o endereço completo; o restaurante confirma a taxa.","er");rf();return}
   LOCM=true;GEO={q:"",lat:p.lat,lng:p.lng,fmt:"",loc:true};
+  if(hv(LOJA,p)>RAIO_KM)return fora();
   Promise.all([rota(p),fT(NOM+"reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=pt-BR&lat="+p.lat+"&lon="+p.lng,6000).then(function(r){return r.json()}).then(function(j){return nomAddr(j.address)}).catch(function(){return""})]).then(function(r){
    if(id!=seq)return;
    GEO.fmt=r[1]||"localização compartilhada pelo cliente";
@@ -406,6 +406,7 @@ $("env").onclick=function(){
  if(tel.length<10||tel.length>11){$("err").textContent="Informe seu WhatsApp com DDD (ex.: 11 99999-9999).";$("tel").focus();return}
  var tsTok="";if(TS_SITEKEY){try{tsTok=window.turnstile&&TSW!==null?turnstile.getResponse(TSW):""}catch(x){}
   if(!tsTok){$("err").textContent="Confirme que você não é um robô na caixa acima do botão.";return}}
+ if(AREA=="fora"&&(LOCM||GEO.q==end)){$("err").textContent="Esse endereço fica fora da nossa área de entrega. Veja a mensagem abaixo do endereço.";return}
  if(CALCING){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";return}
  if(!LOCM&&GEO.q!=end){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";calc();return}
  $("err").textContent="";
