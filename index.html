@@ -302,7 +302,6 @@ function calc(){
  return geoAddr(q).then(function(p){
   if(id!=seq)return;
   GEO={q:q,lat:p.lat,lng:p.lng,fmt:p.fmt};
-  if(hv(LOJA,p)>RAIO_KM)return fora();
   return rota(p).then(function(km){if(id!=seq)return;okFee(km,"📍 Entregando em: "+E(p.fmt))})
  }).catch(function(e){if(id!=seq)return;FEE=null;AREA="";CALCING=false;
   setGeo(e=="nf"?"Não encontramos esse endereço. Confira rua, número e cidade, ou use sua localização. Se preferir, envie assim e o restaurante confirma a taxa.":e=="vago"?"Informe rua e número para calcular a taxa. Se preferir, envie assim e o restaurante confirma.":"Não foi possível calcular a taxa agora. O restaurante confirma pelo WhatsApp.","er");rf()})
@@ -316,7 +315,6 @@ function usarLoc(){
   var p={lat:pos.coords.latitude,lng:pos.coords.longitude};
   if(pos.coords.accuracy>1500){CALCING=false;setGeo("Não conseguimos uma localização precisa. Digite o endereço.","er");rf();return}
   LOCM=true;GEO={q:"",lat:p.lat,lng:p.lng,fmt:"",loc:true};
-  if(hv(LOJA,p)>RAIO_KM)return fora();
   Promise.all([rota(p),fT(NOM+"reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=pt-BR&lat="+p.lat+"&lon="+p.lng,6000).then(function(r){return r.json()}).then(function(j){return nomAddr(j.address)}).catch(function(){return""})]).then(function(r){
    if(id!=seq)return;
    GEO.fmt=r[1]||"localização compartilhada pelo cliente";
@@ -406,7 +404,6 @@ $("env").onclick=function(){
  if(tel.length<10||tel.length>11){$("err").textContent="Informe seu WhatsApp com DDD (ex.: 11 99999-9999).";$("tel").focus();return}
  var tsTok="";if(TS_SITEKEY){try{tsTok=window.turnstile&&TSW!==null?turnstile.getResponse(TSW):""}catch(x){}
   if(!tsTok){$("err").textContent="Confirme que você não é um robô na caixa acima do botão.";return}}
- if(AREA=="fora"&&(LOCM||GEO.q==end)){$("err").textContent="Esse endereço fica fora da nossa área de entrega. Veja a mensagem abaixo do endereço.";return}
  if(CALCING){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";return}
  if(!LOCM&&GEO.q!=end){$("err").textContent="Calculando a taxa… toque em Finalizar pedido de novo.";calc();return}
  $("err").textContent="";
