@@ -1,6 +1,6 @@
 // Garage 359 – cache. A página (HTML) sempre busca a versão nova na internet;
 // o cache só é usado se o cliente estiver sem conexão.
-const CACHE_NAME = 'garage359-cache-v5';
+const CACHE_NAME = 'garage359-cache-v6';
 const ASSETS_TO_CACHE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,6 +21,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
+        if (!res.ok) return res; // não guarda páginas de erro no cache
         const copy = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         return res;
