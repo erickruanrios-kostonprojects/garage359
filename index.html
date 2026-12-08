@@ -443,7 +443,7 @@ $("env").onclick=function(){
  .then(function(r){return r.json()}).then(function(r){
   livre();tsReset();
   if(!r||!r.ok){$("err").textContent=(r&&r.erro)||"Não foi possível registrar o pedido. Tente de novo.";return}
-  pronto({cod:r.cod,chave:r.chave,quando:r.quando||agora(),tot:r.sub,fee:r.fee,nome:nome,end:end,pag:pagto,troco:trc,obs:o,itens:r.itens})
+  pronto({cod:r.cod,chave:r.chave,quando:r.quando||agora(),tot:r.sub,fee:r.fee!=null?r.fee:FEE,nome:nome,end:end,pag:pagto,troco:trc,obs:o,itens:r.itens})
  }).catch(function(){livre();tsReset();local(true)});
 };
 var BANNERS=[]; /* fotos/promoções que ficam trocando no topo. Ex.: ["banners/promo1.jpg","banners/luigi.jpg"] */
